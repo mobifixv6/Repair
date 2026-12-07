@@ -1,0 +1,571 @@
+2:import React, { useState, useEffect, useRef, useMemo, Component, useCallback } from 'react';
+3-import { 
+4-  User, LogOut, Printer, Plus, Trash2, Edit, CheckCircle, 
+5-  Clock, Smartphone, Settings, BarChart3, Search, X, Upload, 
+6-  Phone, MessageCircle, Check, Download, Database, 
+7-  Wallet, CheckSquare, Store, CreditCard, Banknote, ShieldAlert, Lock, ArrowRight, Copy, ShieldCheck, Users, Calendar, FileText, ImageIcon as ImageIcon,
+8-  AlertTriangle, Info, Key,
+9-  PieChart, DollarSign, Home, Loader2, RefreshCw, Save, History, RotateCcw, ImageIcon as ImgIcon,
+10-  TrendingUp, Landmark, Globe, Cloud, Activity, Maximize, Minimize,
+11-  Trophy, TrendingDown, ListFilter, Image as ImageIconLucide, Play,
+12-  Layers, LayoutDashboard, ArrowDownLeft, Wrench as Tool, Monitor,
+13-  Zap, FileQuestion, BookOpen, ShieldQuestion, Cpu, ShieldX, ChevronLeft, ChevronRight, FileWarning, FileBarChart, History as HistoryIcon, FileSearch, Timer, FileSpreadsheet, Code, WifiOff, ClipboardCheck, MessageSquare, Activity as ActivityIcon
+14-} from 'lucide-react';
+15-import { Button } from './components/Button';
+16-import { Input } from './components/Input';
+17-import { Employee, Device, AttendanceRecord, AppSettings, UserRole, DeviceStatus, PaymentMethod, Expense, ExpenseType, ToastProps, DeviceFilter, CategoryConfig } from './types';
+18-import { motion, AnimatePresence } from 'framer-motion';
+19-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+20-
+21-declare var html2canvas: any;
+22-
+--
+604:  useEffect(() => { 
+605-    if (isOpen && !initializedRef.current) {
+606-      setFormData({ 
+607-        customerName: '', 
+608-        phoneNumber: '', 
+609-        deviceModel: '', 
+610-        serialNumber: '', 
+611-        issueDescription: '', 
+612-        price: initialData.id ? initialData.price : undefined, 
+613-        notes: '', 
+614-        internalNotes: '', 
+615-        paymentMethod: PaymentMethod.CASH, 
+616-        shopName: '', 
+617-        receivedBy: initialData.receivedBy || (employees.length === 1 ? employees[0].name : ''),
+618-        ...initialData 
+619-  }); 
+620-      setIsSaving(false);
+621-      initializedRef.current = true;
+622-    } else if (!isOpen) {
+623-      initializedRef.current = false;
+624-      setIsSaving(false);
+--
+797:  useEffect(() => {
+798-    if (emp) {
+799-      setDailyHours((emp.dailyWorkingHours || 8).toString());
+800-      if (emp.hourlyRate) setLatePenaltyRate(emp.hourlyRate.toString());
+801-    }
+802-  }, [emp]);
+803-
+804-  const stats = useMemo(() => {
+805-    if (!selectedEmpId) return null;
+806-    
+807-    const startTs = new Date(dateRange.start).setHours(0,0,0,0);
+808-    const endTs = new Date(dateRange.end).setHours(23,59,59,999);
+809-
+810-    const empAttendance = attendance.filter(a => 
+811-      a.employeeId === selectedEmpId && 
+812-      a.checkIn >= startTs && 
+813-      a.checkIn <= endTs
+814-    );
+815-    
+816-    let totalMs = 0;
+817-    const targetHoursNum = Number(dailyHours) || 8;
+--
+884:  useEffect(() => {
+885-    if (stats && stats.totalDue !== undefined) {
+886-      setAmount(stats.totalDue.toFixed(0));
+887-    }
+888-  }, [stats?.totalDue]);
+889-
+890-  const handleSave = () => {
+891-    const amt = Number(amount);
+892-    if (!selectedEmpId || !amt || amt <= 0) {
+893-      showToast('يرجى التأكد من اختيار الموظف وإدخال المبلغ', 'error');
+894-      return;
+895-    }
+896-    
+897-    const newExpense: Expense = {
+898-      id: 'settle-' + Date.now(),
+899-      type: ExpenseType.SALARY,
+900-      amount: amt,
+901-      date: Date.now(),
+902-      updatedAt: Date.now(),
+903-      note: `سداد مرتب للموظف ${emp?.name}. ${note}`.trim(),
+904-      relatedEmployeeId: selectedEmpId
+--
+1147:  useEffect(() => {
+1148-    const params = new URLSearchParams(window.location.search);
+1149-    const configStr = params.get('c');
+1150-    if (configStr) {
+1151-      try {
+1152-        // Safe base64 decode for Unicode
+1153-        const decoded = decodeURIComponent(escape(atob(configStr)));
+1154-        const config = JSON.parse(decoded);
+1155-        if (config.u && config.k && config.s) {
+1156-          setIsLoadingCloud(true);
+1157-          fetchCloudData(config.u, config.k, config.s);
+1158-        }
+1159-      } catch (e) {
+1160-        console.error('Failed to parse cloud config from URL', e);
+1161-      }
+1162-    }
+1163-  }, []);
+1164-
+1165-  const fetchCloudData = async (url: string, key: string, syncId: string) => {
+1166-    if (!url || !key || !syncId) return;
+1167-    try {
+--
+1220:  useEffect(() => {
+1221-    if (initialTicketId && currentDevices.length > 0 && !foundDevice && !error) {
+1222-      const device = currentDevices.find(d => d.id.toUpperCase() === initialTicketId.toUpperCase().trim());
+1223-      if (device) {
+1224-        setFoundDevice(device);
+1225-      }
+1226-    }
+1227-  }, [initialTicketId, currentDevices, foundDevice, error]);
+1228-
+1229-  const [customerMessage, setCustomerMessage] = useState('');
+1230-
+1231-  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+1232-  const [bookingFormData, setBookingFormData] = useState({ 
+1233-    name: '', 
+1234-    phone: '', 
+1235-    model: '', 
+1236-    issue: '', 
+1237-    date: new Date(Date.now() + 86400000).toISOString().split('T')[0], 
+1238-    time: '15:00',
+1239-    paymentMethod: PaymentMethod.CASH,
+1240-    notes: '' 
+--
+1852:  useEffect(() => {
+1853-    const handleDateClick = (e: MouseEvent) => {
+1854-      const target = e.target as HTMLInputElement;
+1855-      if (target && target.tagName === 'INPUT' && target.type === 'date') {
+1856-        try {
+1857-          if ('showPicker' in target) {
+1858-            target.showPicker();
+1859-          }
+1860-        } catch (err) {}
+1861-      }
+1862-    };
+1863-    document.addEventListener('click', handleDateClick);
+1864-    return () => document.removeEventListener('click', handleDateClick);
+1865-  }, []);
+1866-
+1867-  const [user, setUser] = useState<Employee | null>(() => {
+1868-    try {
+1869-      const saved = localStorage.getItem('mobifix_session_user');
+1870-      if (saved) return JSON.parse(saved);
+1871-    } catch (e) { console.error('Session restore error:', e); }
+1872-    return null;
+--
+2027:  useEffect(() => {
+2028-    const handleVisibilityChange = () => {
+2029-      if (document.visibilityState === 'visible') {
+2030-        const now = Date.now();
+2031-        setCurrentTime(new Date());
+2032-        setIsOnline(navigator.onLine);
+2033-        
+2034-        // Safety: If app was stuck in pulling/pushing state, reset it
+2035-        // This is the "internal reload" equivalent
+2036-        setIsPulling(false);
+2037-        setIsPushing(false);
+2038-        setIsLoadingVersions(false);
+2039-
+2040-        // If monitoring is active or we have pending changes, trigger sync immediately
+2041-        if (navigator.onLine && user) {
+2042-          if (isMonitoringMode) {
+2043-            pullAndMergeFromCloud(false).catch(() => {});
+2044-          }
+2045-          if (lastLocalChangeTs > lastSyncTimestampRef.current) {
+2046-            pushToCloud(false).catch(() => {});
+2047-          }
+--
+2120:  useEffect(() => {
+2121-    if (user) {
+2122-      localStorage.setItem('mobifix_session_user', JSON.stringify(user));
+2123-      localStorage.setItem('mobifix_view', view);
+2124-    } else {
+2125-      localStorage.removeItem('mobifix_session_user');
+2126-      if (view !== 'login') setView('login');
+2127-    }
+2128-  }, [user, view]);
+2129-
+2130:  useEffect(() => {
+2131-    setShowSecuritySettings(false);
+2132-  }, [view]);
+2133-
+2134:  useEffect(() => {
+2135-    let timer: any;
+2136-    if (lockoutUntil) {
+2137-      timer = setInterval(() => {
+2138-        const remaining = Math.ceil((lockoutUntil - Date.now()) / 1000);
+2139-        if (remaining <= 0) {
+2140-          setLockoutUntil(null);
+2141-          setLockoutCountdown(0);
+2142-          clearInterval(timer);
+2143-        } else {
+2144-          setLockoutCountdown(remaining);
+2145-        }
+2146-      }, 1000);
+2147-    }
+2148-    return () => clearInterval(timer);
+2149-  }, [lockoutUntil]);
+2150-  const [undoRestoreData, setUndoRestoreData] = useState<any>(null);
+2151-  const [undoTimer, setUndoTimer] = useState<number | null>(null);
+2152-
+2153:  useEffect(() => {
+2154-    if (!generatedPortalUrl && settings.cloudUrl && settings.cloudApiKey && settings.cloudSyncId) {
+2155-      setGeneratedPortalUrl(generateTrackingUrl());
+2156-    }
+2157-  }, [settings.cloudUrl, settings.cloudApiKey, settings.cloudSyncId, generatedPortalUrl]);
+2158-
+2159-  // --- Monitoring Mode State ---
+2160-  const [isMonitoringMode, setIsMonitoringMode] = useState(() => localStorage.getItem('mobifix_monitoring_mode') === 'true');
+2161-  const [showBookingModal, setShowBookingModal] = useState(false);
+2162-  const [bookingData, setBookingData] = useState({ customerName: '', phoneNumber: '', deviceModel: '', issueDescription: '' });
+2163-  const [bookingTicketId, setBookingTicketId] = useState<string | null>(null);
+2164-  const [isBookingSubmitting, setIsBookingSubmitting] = useState(false);
+2165-  const [localSnapshot, setLocalSnapshot] = useState<{
+2166-    devices: Device[];
+2167-    employees: Employee[];
+2168-    attendance: AttendanceRecord[];
+2169-    expenses: Expense[];
+2170-    settings: AppSettings;
+2171-  } | null>(null);
+2172-
+2173-
+--
+2207:  useEffect(() => {
+2208-    localStorage.setItem('mobifix_show_security', showSecuritySettings.toString());
+2209-  }, [showSecuritySettings]);
+2210-
+2211:  useEffect(() => {
+2212-    localStorage.setItem('mobifix_view', view);
+2213-  }, [view]);
+2214-
+2215:  useEffect(() => {
+2216-    const updateTimer = () => {
+2217-      const now = Date.now();
+2218-      if (syncLockUntil > now) {
+2219-        const diff = Math.ceil((syncLockUntil - now) / 1000);
+2220-        setRemainingLockSeconds(diff);
+2221-      } else {
+2222-        setRemainingLockSeconds(0);
+2223-      }
+2224-    };
+2225-
+2226-    updateTimer();
+2227-    const interval = setInterval(updateTimer, 1000);
+2228-    return () => clearInterval(interval);
+2229-  }, [syncLockUntil]);
+2230-
+2231:  useEffect(() => {
+2232-    if (activationTimer === null) return;
+2233-
+2234-    if (activationTimer > 0) {
+2235-      if (activationTimer === 175 && activationTimer > 60) {
+2236-        const triggerBackgroundSync = async () => {
+2237-          if (activationType === 'fresh') {
+2238-            const success = await pushToCloud(true, true);
+2239-            if (success) {
+2240-              setActivationTimer(0); // Jump to end of timer on success
+2241-              showToast('تستطيع الآن مراقبة مركزك من أي مكان!', 'success', 10000);
+2242-              setView('dashboard');
+2243-              setShowCloudSettingsModal(false);
+2244-            }
+2245-          } else {
+2246-            const success = await pullAndMergeFromCloud(true);
+2247-            if (success) {
+2248-              showToast('بياناتك المشفرة محمية', 'success', 10000);
+2249-              setActivationTimer(0);
+2250-            }
+2251-          }
+--
+2272:  useEffect(() => {
+2273-    if (!showRestoreOverlay) return;
+2274-    if (restoreOverlayCountdown > 0) {
+2275-      const timer = setTimeout(() => setRestoreOverlayCountdown(restoreOverlayCountdown - 1), 1000);
+2276-      return () => clearTimeout(timer);
+2277-    } else {
+2278-      setShowRestoreOverlay(false);
+2279-      showToast('تم استعادة بياناتك بنجاح المنظومة جاهزة', 'success', 8000);
+2280-      setShowCloudSettingsModal(false);
+2281-      setIsRestoreSelectionMode(false);
+2282-    }
+2283-  }, [showRestoreOverlay, restoreOverlayCountdown]);
+2284-
+2285-
+2286-
+2287:  useEffect(() => {
+2288-    if (!showBackupModal) {
+2289-      setSelectedBackupFile(null);
+2290-      setPendingRestoreData(null);
+2291-      setIsReadingBackup(false);
+2292-    }
+2293-  }, [showBackupModal]);
+2294-
+2295-  const [chatInput, setChatInput] = useState('');
+2296-  const [isChatLoading, setIsChatLoading] = useState(false);
+2297-  const [attachedImage, setAttachedImage] = useState<string | null>(null);
+2298-
+2299-  const [showPrintModal, setShowPrintModal] = useState(false);
+2300-  const [selectedPrintDevice, setSelectedPrintDevice] = useState<Device | null>(null);
+2301-  const [isCopyingImage, setIsCopyingImage] = useState(false);
+2302-
+2303-  const [attendanceFilterStart, setAttendanceFilterStart] = useState<string>('');
+2304-  const [attendanceFilterEnd, setAttendanceFilterEnd] = useState<string>('');
+2305-  const [selectedAttendanceEmployeeId, setSelectedAttendanceEmployeeId] = useState<string>('');
+2306-  const [performanceFilterStart, setPerformanceFilterStart] = useState<string>('');
+2307-  const [performanceFilterEnd, setPerformanceFilterEnd] = useState<string>('');
+--
+2402:  useEffect(() => {
+2403-    if (undoTimer === null) return;
+2404-    if (undoTimer > 0) {
+2405-      const t = setTimeout(() => setUndoTimer(undoTimer - 1), 1000);
+2406-      return () => clearTimeout(t);
+2407-    } else {
+2408-      setUndoRestoreData(null);
+2409-      setUndoTimer(null);
+2410-    }
+2411-  }, [undoTimer]);
+2412-
+2413-  const isSystemActive = useMemo(() => {
+2414-    if (user?.role === UserRole.ADMIN) return true;
+2415-    return attendance.some(a => {
+2416-        if (!a.checkIn || a.checkOut) return false;
+2417-        const emp = employees.find(e => e.id === a.employeeId);
+2418-        return emp?.role !== UserRole.ADMIN;
+2419-    });
+2420-  }, [attendance, user, employees]);
+2421-
+2422-  const activeEmployees = useMemo(() => {
+--
+2433:  useEffect(() => {
+2434-    const handleFullscreenChange = () => {};
+2435-    document.addEventListener('fullscreenchange', handleFullscreenChange);
+2436-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+2437-  }, []);
+2438-
+2439-  const enforceFullscreen = () => {
+2440-    const elem = document.documentElement;
+2441-    if (!document.fullscreenEnabled) {
+2442-      setIsFSBlocked(true);
+2443-      return;
+2444-    }
+2445-    if (!document.fullscreenElement) {
+2446-        if (elem.requestFullscreen) {
+2447-            elem.requestFullscreen().catch(err => {
+2448-                const msg = err.message.toLowerCase();
+2449-                if (msg.includes("permission") || msg.includes("not allowed") || err.name === "NotAllowedError" || err.name === "SecurityError") {
+2450-                   setIsFSBlocked(true);
+2451-                }
+2452-            });
+2453-        }
+--
+2457:  useEffect(() => {
+2458-    const handleGlobalInteraction = () => {
+2459-      if (!document.fullscreenElement && document.fullscreenEnabled && user) {
+2460-        enforceFullscreen();
+2461-      }
+2462-    };
+2463-    window.addEventListener('click', handleGlobalInteraction);
+2464-    window.addEventListener('touchstart', handleGlobalInteraction);
+2465-    return () => {
+2466-      window.removeEventListener('click', handleGlobalInteraction);
+2467-      window.removeEventListener('touchstart', handleGlobalInteraction);
+2468-    };
+2469-  }, [isFSBlocked, user]);
+2470-
+2471-  const handleLoginSuccess = async (employee: Employee) => {
+2472-    enforceFullscreen();
+2473-    setUser(employee);
+2474-    setView('dashboard');
+2475-  };
+2476-
+2477-  const handleAdminPinDigit = (digit: string) => {
+--
+2889:  useEffect(() => {
+2890-    if (isOnline && lastLocalChangeTs > lastSyncTimestampRef.current && !isPushing) {
+2891-        const t = setTimeout(() => {
+2892-            pushToCloud(false).catch(() => {});
+2893-        }, 1500);
+2894-        return () => clearTimeout(t);
+2895-    }
+2896-  }, [isOnline, lastLocalChangeTs, pushToCloud, isPushing]);
+2897-
+2898-  const handleActivateCloudSync = async () => {
+2899-    if (!isOnline) {
+2900-      showToast('يرجى التأكد من الاتصال بالإنترنت أولاً', 'error');
+2901-      return;
+2902-    }
+2903-    if (!settings.cloudUrl || !settings.cloudApiKey) {
+2904-      showToast('يرجى تعبئة بيانات الاتصال أولاً', 'warning');
+2905-      return;
+2906-    }
+2907-
+2908-    // Normalize URL
+2909-    let url = settings.cloudUrl.trim();
+--
+3030:  useEffect(() => {
+3031-    const handleBackgroundCheck = async () => {
+3032-      if (!isOnline || !settings.cloudUrl || !settings.cloudApiKey || isPulling) return;
+3033-      
+3034-      // Allow background check regardless of monitoring mode to receive customer bookings
+3035-      // but only if cloud settings are configured
+3036-      if (!settings.cloudSyncId) return;
+3037-      
+3038-      const targetUrl = settings.cloudUrl ? (settings.cloudUrl.endsWith('/') ? settings.cloudUrl.slice(0, -1) : settings.cloudUrl) : '';
+3039-      const targetKey = settings.cloudApiKey;
+3040-      if (!targetUrl || !targetKey || !settings.cloudSyncId) return;
+3041-
+3042-      try {
+3043-        const controller = new AbortController();
+3044-        const timeoutId = setTimeout(() => controller.abort(), 15000);
+3045-
+3046-        // TWEAK 3: Lightweight check first
+3047-        const checkUrl = `${targetUrl}/rest/v1/sync_data?center_name=like.${encodeURIComponent(settings.cloudSyncId)}_*&select=center_name,last_updated&order=last_updated.desc&limit=1`;
+3048-        const checkRes = await fetch(checkUrl, {
+3049-          headers: { 'apikey': targetKey, 'Authorization': `Bearer ${targetKey}` },
+3050-          signal: controller.signal
+--
+3179:  useEffect(() => {
+3180-    // 1. Guard: Check basic connectivity and authentication
+3181-    if (!user || !settings.cloudUrl || !settings.cloudApiKey || !settings.cloudSyncId) return;
+3182-
+3183-    // 2. Interaction Guard: Do NOT sync while an entry modal is open (user is still editing)
+3184-    if (showDeviceModal || isTransitioningRef.current || syncLockRef.current) return;
+3185-
+3186-    // 3. Sync Logic: If we have unsynced changes
+3187-    if (lastLocalChangeTs > lastSyncTimestampRef.current) {
+3188-      if (!isOnline) {
+3189-        // If offline, we just wait. When isOnline becomes true, this effect will re-run and trigger the push.
+3190-        return;
+3191-      }
+3192-
+3193-      const timePassedSinceChange = Date.now() - lastLocalChangeTs;
+3194-      const delay = Math.max(0, 3000 - timePassedSinceChange);
+3195-
+3196-      const timer = setTimeout(async () => {
+3197-        // Only push if we are still online and not already pushing
+3198-        if (navigator.onLine && !isPushing) {
+3199-           await pushToCloud(false);
+--
+3208:  useEffect(() => {
+3209-    if (!showDeviceModal && lastLocalChangeTs > lastSyncTimestampRef.current && isOnline && user) {
+3210-        const t = setTimeout(() => pushToCloud(false), 2000);
+3211-        return () => clearTimeout(t);
+3212-    }
+3213-  }, [showDeviceModal]);
+3214-
+3215-  // --- Persistence Optimization ---
+3216:  useEffect(() => {
+3217-    const timer = setTimeout(() => {
+3218-      try {
+3219-        localStorage.setItem('mobifix_employees', JSON.stringify(employees)); 
+3220-        localStorage.setItem('mobifix_devices', JSON.stringify(devices)); 
+3221-        localStorage.setItem('mobifix_attendance', JSON.stringify(attendance)); 
+3222-        localStorage.setItem('mobifix_expenses', JSON.stringify(expenses)); 
+3223-        localStorage.setItem('mobifix_settings', JSON.stringify(settings)); 
+3224-        localStorage.setItem('mobifix_settings_change_ts', JSON.stringify(lastSettingsChangeTs));
+3225-        localStorage.setItem('mobifix_settings_sync_ts', JSON.stringify(lastSettingsSyncTs));
+3226-        localStorage.setItem('mobifix_deleted_ids', JSON.stringify(deletedDeviceIds));
+3227-        localStorage.setItem('mobifix_lock_until', JSON.stringify(syncLockUntil));
+3228-      } catch (e) {
+3229-        console.error('Persistence Error:', e);
+3230-      }
+3231-    }, 1000); // Debounce save to prevent main thread blocking
+3232-    return () => clearTimeout(timer);
+3233-  }, [employees, devices, attendance, expenses, settings, deletedDeviceIds, syncLockUntil, lastSettingsChangeTs, lastSettingsSyncTs]);
+3234-
+3235-  // --- Automatic Rejection for Overdue Online Bookings ---
+3236:  useEffect(() => {
+3237-    const checkOverdueBookings = () => {
+3238-      const now = Date.now();
+3239-      let hasChanges = false;
+3240-      
+3241-      const updatedDevices = devices.map(device => {
+3242-        if (device.status === DeviceStatus.ONLINE_BOOKING && device.bookingDate && device.bookingTime) {
+3243-          try {
+3244-            // ISO format: YYYY-MM-DDTHH:mm:00
+3245-            const bookingDateTimeStr = `${device.bookingDate}T${device.bookingTime}:00`;
+3246-            const bookingTimestamp = new Date(bookingDateTimeStr).getTime();
+3247-            
+3248-            // If booking time was more than 1 hour ago (3600000ms), reject it
+3249-            if (!isNaN(bookingTimestamp) && (now - bookingTimestamp) > 3600000) {
+3250-              hasChanges = true;
+3251-              return {
+3252-                ...device,
+3253-                status: DeviceStatus.REJECTED,
+3254-                notes: (device.notes ? device.notes + '\n' : '') + 'رفض تلقائي لتجاوز موعد الحضور أكثر من ساعة',
+3255-                updatedAt: now,
+3256-                lastLocalChangeTs: now,
+--
+3283:  useEffect(() => {
+3284-    const handleWakeUp = () => {
+3285-      if (document.visibilityState === 'visible') {
+3286-        setCurrentTime(new Date());
+3287-        setIsOnline(navigator.onLine);
+3288-        // Force a sync if monitoring is on and we were away
+3289-        if (isMonitoringMode && isOnline && !isPulling) {
+3290-            pullAndMergeFromCloud(false).catch(() => {});
+3291-        }
+3292-        setIsReady(prev => prev); 
+3293-      }
+3294-    };
+3295-
+3296-    // Hot Refresh Logic: Triggered when internet returns (Simulates App Reload)
+3297-    const handleOnline = async () => {
+3298-        setIsOnline(true);
+3299-        
+3300-        // 1. Force kill any stale/hung states
+3301-        setIsPulling(false);
+3302-        setIsPushing(false);
+3303-        setIsLoadingVersions(false);
+--
+3344:  useEffect(() => {
+3345-    const params = new URLSearchParams(window.location.search);
+3346-    const isTrackingPath = window.location.pathname.includes('/track');
+3347-    if (params.get('view') === 'track' || isTrackingPath) {
+3348-      setIsCustomerView(true);
+3349-      const ticket = params.get('ticket');
+3350-      if (ticket) setTrackingTicketId(ticket);
+3351-    }
+3352-  }, []);
+3353-
+3354:  useEffect(() => {
+3355-    const timer = setInterval(() => setCurrentTime(new Date()), 1000 * 60);
+3356-    return () => clearInterval(timer);
+3357-  }, []);
+3358-
+3359-  const showToast = (message: string, type: 'success' | 'error' | 'info' | 'warning' = 'success', duration = 4000) => { 
+3360-    setToast({ message, show: true, type }); 
+3361-    setTimeout(() => setToast(prev => ({ ...prev, show: false })), duration); 
+3362-  };
+3363-
+3364-  const generateTrackingUrl = (ticketId?: string) => {
+3365-    // For GitHub Pages compatibility, we use query parameters (view=track) instead of path-based routing
+3366-    // This prevents 404 errors when the page is refreshed or accessed directly
+3367-    const baseUrl = window.location.origin + window.location.pathname;
+3368-    const params = new URLSearchParams();
+3369-    
+3370-    // Explicitly set the view to track for our App's internal router
+3371-    params.set('view', 'track');
+3372-    
+3373-    if (ticketId) params.set('ticket', ticketId);
+3374-    
+--
+3464:  useEffect(() => {
+3465-    if (showDeliveryModal && activeEmployees.length === 1) {
+3466-      setDeliveryEmployeeName(activeEmployees[0].name);
+3467-    }
+3468-  }, [showDeliveryModal, activeEmployees]);
+3469-
+3470-  const handleDeliveryConfirm = (finalPrice: number) => {
+3471-    if (!deliveryEmployeeName) {
+3472-      showToast('يرجى اختيار الموظف المسلم', 'error');
+3473-      return;
+3474-    }
+3475-    if (!targetDeliveryDevice || isMonitoringMode) return;
+3476-    
+3477-    let updatedPrice = finalPrice;
+3478-
+3479-    if (targetDeliveryDevice.isWarrantyReturn) {
+3480-      const centerAmt = Number(warrantyCenterAmount) || 0;
+3481-      const customerAmt = Number(warrantyCustomerAmount) || 0;
+3482-      
+3483-      updatedPrice = targetDeliveryDevice.price + centerAmt;
+3484-      

@@ -1,0 +1,7 @@
+const PROFIT_WITHDRAW_NOTE = "سحب أرباح وتصفية الخزينة";
+        .filter(e => e && e.type !== ExpenseType.CARD_TRANSFER && e.note !== PROFIT_WITHDRAW_NOTE)
+      const filteredRangeExpenses = expenses.filter(e => e && e.type !== ExpenseType.CARD_TRANSFER && e.note !== PROFIT_WITHDRAW_NOTE && e.date >= startTs && e.date <= endTs);
+      note: PROFIT_WITHDRAW_NOTE 
+                           <div key={exp.id} className={`p-5 rounded-2xl border-2 flex justify-between items-center transition-all hover:scale-[1.01] ${exp.note === PROFIT_WITHDRAW_NOTE ? 'bg-red-50 border-red-600 shadow-lg' : (exp.type === ExpenseType.CARD_TRANSFER ? 'bg-amber-50 border-amber-100' : 'bg-white border-slate-50 hover:border-slate-200')}`}>
+                               <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black ${exp.note === PROFIT_WITHDRAW_NOTE ? 'bg-red-600 text-white' : (exp.type === ExpenseType.CARD_TRANSFER ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-600')}`}>
+                                 {exp.note === PROFIT_WITHDRAW_NO                               <h3 className="text-sm font-black text-slate-700 flex items-center gap-2"><ShieldCheck size={18} className="text-teal-600"/> إعدادات استرداد الرقم السري</h3>
